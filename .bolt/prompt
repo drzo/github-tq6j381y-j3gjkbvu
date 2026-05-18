@@ -1,0 +1,1 @@
+create "echonet" based on Noi with a chatbot called "echo" that can use the browser interface

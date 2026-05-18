@@ -1,0 +1,7 @@
+{
+  "name": "Noi Languages",
+  "link": "https://github.com/lencx/noi/blob/main/locales/noi.lang.json",
+  "locales": [
+    { "code": "en", "label": "English" }
+  ]
+}

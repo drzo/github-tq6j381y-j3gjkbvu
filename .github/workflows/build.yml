@@ -1,0 +1,105 @@
+name: Build Noi Application
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (without v prefix)'
+        required: true
+        default: '0.4.1'
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'yarn'
+
+      - name: Get version
+        id: get_version
+        run: echo "VERSION=${{ github.event.inputs.version || github.ref_name }}" >> $GITHUB_ENV
+        shell: bash
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build application
+        run: yarn build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Windows specific steps
+      - name: Package Windows
+        if: matrix.os == 'windows-latest'
+        run: yarn package:windows
+        env:
+          VERSION: ${{ env.VERSION }}
+          
+      # Linux specific steps
+      - name: Package Linux
+        if: matrix.os == 'ubuntu-latest'
+        run: yarn package:linux
+        env:
+          VERSION: ${{ env.VERSION }}
+
+      - name: Upload Windows artifacts
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: |
+            dist/Noi-win32-x64-${{ env.VERSION }}-setup.exe
+          retention-days: 5
+
+      - name: Upload Linux artifacts
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifacts
+          path: |
+            dist/Noi_linux_${{ env.VERSION }}.AppImage
+            dist/noi_linux_amd64_${{ env.VERSION }}.deb
+          retention-days: 5
+
+  create-release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get version
+        id: get_version
+        run: echo "VERSION=${{ github.event.inputs.version || github.ref_name }}" >> $GITHUB_ENV
+        shell: bash
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: Noi ${{ env.VERSION }}
+          draft: true
+          files: |
+            artifacts/windows-artifacts/Noi-win32-x64-${{ env.VERSION }}-setup.exe
+            artifacts/linux-artifacts/Noi_linux_${{ env.VERSION }}.AppImage
+            artifacts/linux-artifacts/noi_linux_amd64_${{ env.VERSION }}.deb
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

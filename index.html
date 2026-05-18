@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Echonet</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h1>Echonet</h1>
+      </div>
+      <div class="sidebar-content">
+        <ul class="sidebar-menu">
+          <li class="active" data-view="browser">
+            <span class="icon">🌐</span>
+            <span class="text">Browser</span>
+          </li>
+          <li data-view="echo">
+            <span class="icon">🤖</span>
+            <span class="text">Echo</span>
+          </li>
+          <li data-view="settings">
+            <span class="icon">⚙️</span>
+            <span class="text">Settings</span>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <button id="add-url-btn">
+          <span class="icon">+</span>
+          <span class="text">Add URL</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Browser View -->
+      <div class="view browser-view active">
+        <div class="browser-toolbar">
+          <button id="back-btn" title="Back">◀</button>
+          <button id="forward-btn" title="Forward">▶</button>
+          <button id="refresh-btn" title="Refresh">↻</button>
+          <input type="text" id="url-input" placeholder="Enter URL...">
+          <button id="go-btn">Go</button>
+        </div>
+        <div class="browser-container">
+          <webview id="browser-webview" src="https://www.google.com/" allowpopups></webview>
+        </div>
+      </div>
+
+      <!-- Echo Chatbot View -->
+      <div class="view echo-view">
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="message system">
+              <div class="message-content">
+                Welcome to Echo! I'm your AI assistant. How can I help you today?
+              </div>
+              <div class="message-time">Just now</div>
+            </div>
+          </div>
+          <div class="chat-input-container">
+            <textarea id="chat-input" placeholder="Type your message here..."></textarea>
+            <button id="send-btn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings View -->
+      <div class="view settings-view">
+        <div class="settings-container">
+          <h2>Settings</h2>
+          
+          <div class="settings-section">
+            <h3>Appearance</h3>
+            <div class="setting-item">
+              <label for="theme-select">Theme</label>
+              <select id="theme-select">
+                <option value="light">Light</option>
+                <option value="dark" selected>Dark</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="settings-section">
+            <h3>Browser</h3>
+            <div class="setting-item">
+              <label for="default-url">Default URL</label>
+              <input type="text" id="default-url" value="https://www.google.com/">
+            </div>
+            <div class="setting-item checkbox">
+              <input type="checkbox" id="stay-on-top">
+              <label for="stay-on-top">Stay on Top</label>
+            </div>
+          </div>
+          
+          <div class="settings-section">
+            <h3>Echo Assistant</h3>
+            <div class="setting-item">
+              <label for="assistant-name">Assistant Name</label>
+              <input type="text" id="assistant-name" value="Echo">
+            </div>
+          </div>
+          
+          <div class="settings-actions">
+            <button id="save-settings">Save Settings</button>
+            <button id="reset-settings">Reset to Default</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
